@@ -181,6 +181,11 @@
   @media (max-width: 640px) { #work { padding-left: 24px; padding-right: 24px; } .rows > li { grid-template-columns: 1fr; gap: 20px; } .go { min-height: 120px; } }
   @media (prefers-reduced-motion: reduce) { .go { transition: none; } }
   #mapzone { height: 100vh; }
+  /* WebGL이 없는 기기: 지도 대신 안내 문구, 지도 UI는 숨김 (카드는 목록에서 열 수 있음) */
+  .nogl-msg { display: none; }
+  body.nogl #mapzone { height: auto; display: grid; place-items: center; padding: 120px 24px; pointer-events: auto; }
+  body.nogl .nogl-msg { display: block; max-width: 34ch; margin: 0; color: var(--canvas); font-size: 16px; line-height: 1.6; text-align: center; }
+  body.nogl :is(#view, #pins, #zoom, #plate, #link, #hint, footer, .scrim) { display: none !important; }
   /* 지도 칸에 들어왔을 때만 지도 UI를 보임 */
   .scrim, #plate, #pins, #zoom, #link, footer, #hint, #back { transition: opacity .35s ease-out, visibility .35s; }
   body:not(.map) :is(.scrim, #plate, #pins, #zoom, #link, footer, #hint, #back) { opacity: 0; visibility: hidden; }
@@ -366,7 +371,7 @@
     <p>축제·포럼·쇼룸 오프닝까지, 기획서와 현장 운영. 오른쪽 카드를 누르면 그 장소의 건물로 지도가 날아가요.</p>
     <ol class="rows" id="rows"></ol>
   </section>
-  <section id="mapzone" aria-label="프로젝트 지도"></section>
+  <section id="mapzone" aria-label="프로젝트 지도"><p class="nogl-msg">이 브라우저에서는 3D 지도를 열 수 없어요(그래픽 가속 꺼짐). 위 프로젝트 목록의 장소 카드를 누르면 같은 내용을 볼 수 있어요.</p></section>
 </div>
 <button id="back">↑ 프로젝트 목록</button>
 <p id="hint">지역 이름표를 누르면 이력이 열려요</p>
@@ -414,8 +419,17 @@ document.getElementById("pcount").textContent = PROJECTS.length;
 
 // ---------- 장면 ----------
 const view = document.getElementById("view");
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));  // 레티나 2배는 픽셀이 1.8배라 확대 중 프레임이 떨어짐
+// 저사양 추정: 터치 기기·코어 4개 이하·메모리 4GB 이하면 처음부터 가볍게 시작
+const LOWEND = matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+// 그래픽 가속(WebGL)이 꺼진 PC에서도 소개·목록·카드는 보이게: 렌더러 대신 아무것도 안 하는 대역을 씀
+const GL = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } })();
+let renderer;
+try { if (!GL) throw 0; renderer = new THREE.WebGLRenderer({ antialias: !LOWEND, alpha: true, powerPreference: "high-performance" }); }
+catch {
+  document.body.classList.add("nogl");
+  renderer = { domElement: document.createElement("canvas"), shadowMap: {}, setPixelRatio() {}, getPixelRatio: () => 1, compile() {}, render() {}, setSize() {}, setAnimationLoop() {} };
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, LOWEND ? 1 : 1.5));  // 레티나 2배는 픽셀이 1.8배라 확대 중 프레임이 떨어짐. 저사양은 1배
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 view.appendChild(renderer.domElement);
@@ -453,7 +467,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 scene.add(new THREE.HemisphereLight(0xfff6e8, 0x3b3329, 0.8));
 const sun = new THREE.DirectionalLight(0xffffff, 0.9);
 sun.castShadow = true;
-sun.shadow.mapSize.setScalar(2048);  // 그림자 범위를 카메라 거리에 맞춰 줄이므로 2048이면 충분
+sun.shadow.mapSize.setScalar(LOWEND ? 1024 : 2048);  // 그림자 범위를 카메라 거리에 맞춰 줄이므로 2048이면 충분 (저사양 1024)
 const SUN_DIR = new THREE.Vector3(-500, 900, 400).normalize();  // 그림자 범위는 루프에서 카메라 거리에 맞춤
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
@@ -528,7 +542,7 @@ function mergedBuildings(list) {
   const pos = [], nrm = [];
   for (const b of list) {
     const g = new THREE.ExtrudeGeometry(new THREE.Shape(b.p.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: b.h, bevelEnabled: false })
-      .rotateX(-Math.PI / 2).toNonIndexed();
+      .rotateX(-Math.PI / 2);  // ExtrudeGeometry는 이미 비색인형이라 변환 불필요 (경고 수천 줄이 로딩을 늦췄음)
     pos.push(...g.attributes.position.array); nrm.push(...g.attributes.normal.array); g.dispose();
   }
   const g = new THREE.BufferGeometry();
@@ -800,7 +814,7 @@ let pendingSub = null;
 document.getElementById("rows").addEventListener("click", e => {
   const g = e.target.closest(".go"); if (!g) return;
   pendingSub = subs[+g.dataset.sub];
-  if (document.body.classList.contains("map")) { openSub(pendingSub); pendingSub = null; } else goTo(mapTop, 1200);
+  if (document.body.classList.contains("map") || document.body.classList.contains("nogl")) { openSub(pendingSub); pendingSub = null; } else goTo(mapTop, 1200);  // 지도 없는 기기는 그 자리에서 카드를 엶
 });
 // ---------- 스크롤 엔진: 휠은 관성(lerp)으로, 링크·카드는 일정 시간 이징으로. 지도 진입 직전엔 지도 칸으로 끌어당김 ----------
 let mapSeen = 0, mapR = 0;  // mapR: 지도 칸이 올라온 정도 0→1 (카메라 하강에 씀)
@@ -919,12 +933,24 @@ renderer.domElement.addEventListener("pointermove", e => renderer.domElement.sty
 
 // ---------- 루프 ----------
 function resize() { if (card.classList.contains("open")) cardRect = card.getBoundingClientRect(); if (!card.classList.contains("open") && !flight) { fitHome(); } renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+// 버벅이면 그 기기에서만 화질을 한 단계씩 낮춤: 1 = 해상도 1배, 2 = 그림자 끔. 좋은 기기는 그대로
+let tier = 0; const perf = { last: 0, sum: 0, n: 0 };
+function setTier(t) {
+  tier = t;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, t >= 1 ? 1 : (LOWEND ? 1 : 1.5)));
+  if (t >= 2) { renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+  cellU.value = 2 * renderer.getPixelRatio(); renderer.setSize(innerWidth, innerHeight);
+}
 addEventListener("resize", resize); resize();
 const v = new THREE.Vector3(), side = new THREE.Vector3(), want = new THREE.Vector3();
 const linkEl = document.getElementById("link"), linkLine = linkEl.querySelector("line"), linkDot = linkEl.querySelector("rect");
 warm();
 renderer.setAnimationLoop(now => {
   if (mapSeen === 0 && !flight) return;  // 인트로·목록만 보일 땐 GPU를 쉬게
+  // 지도를 그리는 동안 2초(120프레임) 평균이 38ms(약 26fps)보다 느리면 한 단계 낮춤. 탭 전환 같은 긴 공백은 빼고 셈
+  if (perf.last && now - perf.last < 250) { perf.sum += now - perf.last; perf.n++; }
+  perf.last = now;
+  if (perf.n >= 120) { if (perf.sum / perf.n > 38 && tier < 2) setTier(tier + 1); perf.sum = perf.n = 0; }
   if (flight) {
     const f = flight, k = REDUCED ? 1 : Math.min((now - f.t0) / f.ms, 1);
     // 거리는 로그 스케일에서 사인 이징(최대 속도 1.57배, 큐빅의 2배보다 고름), 중심은 먼저 도착시켜
@@ -1152,7 +1178,7 @@ renderer.setAnimationLoop(now => {
   // --- 인트로 바닥의 점 바다 (지도로 이어지는 다리)
   const waveHost = document.getElementById("wave");
   if (waveHost && window.mountWaveMesh) {
-    window.mountWaveMesh(waveHost, { colors: ["#0c0a09", "#f3e8d2", "#ff4d8b"], crests: true, alpha: 0.9 });
+    window.mountWaveMesh(waveHost, { colors: ["#0c0a09", "#f3e8d2", "#ff4d8b"], crests: true, alpha: 0.9, maxDpr: LOWEND ? 1 : 2 });
   }
 
   // --- 자석 버튼: 가까이 가면 살짝 끌려옴

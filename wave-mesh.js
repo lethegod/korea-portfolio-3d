@@ -17,7 +17,7 @@ window.mountWaveMesh = function mountWaveMesh(host, opts = {}) {
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = !matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const dpr = Math.min(devicePixelRatio, 2);
+  const dpr = Math.min(devicePixelRatio, opts.maxDpr || 2);  // 저사양은 1배로 그려 부담을 줄임
   const hex = h => {
     const n = parseInt(h.slice(1), 16);
     return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;

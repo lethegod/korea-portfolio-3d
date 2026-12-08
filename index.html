@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이진기 · 프로젝트 지도</title>
+<meta name="description" content="한림대 경영학·MICE기획경영전공 이진기의 프로젝트 아카이브. 춘천·서울의 장소 위에 축제·포럼·오프닝·제안서 작업을 3D 한반도 지도로 엮었습니다.">
+<meta name="theme-color" content="#fffaf0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="이진기 · 프로젝트 지도">
+<meta property="og:description" content="춘천·서울 3개 지역, 9개 프로젝트를 3D 한반도 위에서. 음악과 서비스처럼 읽고, 현장의 동선과 리듬을 설계합니다.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root { --ink: #141210; --sub: #57503f; --line: #e6ddc9; --accent: #ff4d8b; --hot: #ff4d8b; --panel: #fffaf0;
+          /* Clay (DESIGN.md) */
+          --canvas: #fffaf0; --card: #f5f0e0; --strong: #ebe6d6; --ink0: #0a0a0a; --body: #3a3a3a; --muted: #6a6a6a; --hair: #e5e5e5;
+          --shadow: 0 6px 24px rgba(6,12,20,.28), 0 1px 3px rgba(6,12,20,.18); --r: 14px; }
+  html, body { margin: 0; color: var(--ink);
+               font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
+               background: radial-gradient(ellipse at 50% 35%, #332c25 0%, #1a1713 55%, #0c0a09 100%); -webkit-font-smoothing: antialiased; }
+  ::selection { background: #b8a4ed; color: var(--ink0); }
+  button { font-family: inherit; color: var(--ink); }
+  /* 키보드 포커스는 잉크 링으로 통일 (크림·지도 양쪽에서 3:1 이상) */
+  :where(a, button, [tabindex]):focus-visible { outline: 2px solid var(--ink0); outline-offset: 2px; border-radius: inherit; }
+  #view:focus-visible, #card:focus-visible { outline: 0; }
+  #view { position: fixed; inset: 0; touch-action: none; opacity: 0; }
+
+  /* ---------- 페이지: 사원증 인트로 → 프로젝트 목록 → 지도 (스크롤로 이어짐) ---------- */
+  #view { z-index: 0; }
+  #page { position: relative; z-index: 1; pointer-events: none; }
+  #page > section:not(#mapzone) { pointer-events: auto; background: transparent; color: var(--canvas); }
+  #top { position: fixed; z-index: 20; top: 16px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  #top > * { pointer-events: auto; }
+  #top .me { margin: 0; padding: 8px 14px; border-radius: 12px; background: var(--canvas); color: var(--ink0); font-size: 13px; line-height: 1.4; }
+  #top .me b { font-weight: 800; letter-spacing: -.02em; }
+  #top .me span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  #top nav { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--canvas); }
+  #top nav a { padding: 6px 12px; border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
+  #top nav a:hover, #top nav a[aria-current="true"] { background: var(--card); color: var(--ink0); }
+  /* ---------- 인트로: LP 턴테이블. 스크롤하면(--p) 바늘이 들리고 판이 떠오름 ---------- */
+  #intro { position: relative; box-sizing: border-box; height: 100vh; min-height: 640px; overflow: hidden;
+           display: flex; align-items: center; justify-content: center; padding: 0 clamp(16px, 4vw, 56px) 64px; }
+  /* 지도와 같은 잉크 바탕 위, 턴테이블 뒤로 스며드는 따뜻한 빛 */
+  #intro::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+                   background: radial-gradient(ellipse 58% 46% at 46% 52%, rgba(255,246,232,.13), rgba(255,246,232,0) 68%); }
+  /* 인트로 하단 여백은 점 바다가 채운다 (이름은 카드가 이미 크게 말한다) */
+  .down { opacity: calc(1 - var(--p, 0) * 4); }
+  .down { position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 9px;
+          padding: 12px 20px; border-radius: 9999px; background: var(--canvas); color: var(--ink0);
+          font-size: 14px; font-weight: 700; text-decoration: none; letter-spacing: -.01em;
+          box-shadow: 0 22px 40px -24px rgba(0,0,0,.95); transition: gap .3s cubic-bezier(.16,1,.3,1), background .2s ease-out; }
+  .down:hover, .down:focus-visible { gap: 14px; background: #fffdf7; }
+
+  /* 인트로 바닥: 수평선까지 깔린 점들. 지도의 지형 블록과 같은 사각 셀 언어를 미리 보여 준다 */
+  #wave { position: absolute; left: 0; right: 0; bottom: 0; height: 56%; z-index: 0; opacity: .62;
+          -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%);
+                  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%); }
+  @media (prefers-reduced-motion: reduce) { #wave { opacity: .5; } }
+  #stage { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: min(1120px, 100%); }
+
+  /* 앨범 커버 = 소개 카드. 턴테이블 뒤에 살짝 비스듬히 */
+  #sleeve { position: relative; z-index: 1; width: min(452px, 47%); box-sizing: border-box; padding: clamp(24px, 2.6vw, 38px) clamp(22px, 2.4vw, 34px) clamp(22px, 2.4vw, 32px) clamp(84px, 8vw, 112px);
+            border: 2px solid var(--ink0); border-radius: 24px; background: var(--canvas); color: var(--ink0);
+            box-shadow: 0 60px 100px -48px rgba(0,0,0,.9), 0 0 0 1px rgba(255,250,240,.08); transform: rotate(1.4deg);
+            translate: 0 calc(var(--p, 0) * -14vh); }
+  #sleeve h1 { margin: 0 0 10px; font-size: clamp(46px, 5.2vw, 68px); font-weight: 800; letter-spacing: -.06em; line-height: .95; }
+  #sleeve .lead { margin: 0 0 18px; font-size: clamp(13.5px, 1.2vw, 16px); line-height: 1.6; color: var(--body); }
+  #sleeve .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+  #sleeve .tracks { list-style: none; margin: 0 0 18px; padding: 12px 0 0; border-top: 1px solid var(--hair); display: grid; gap: 7px; }
+  #sleeve .tracks li { display: flex; gap: 12px; align-items: baseline; font-size: 13.5px; font-weight: 600; color: var(--ink0); }
+  #sleeve .tracks b { font: 600 12px/1 ui-monospace, Menlo, monospace; color: var(--muted); }
+  #sleeve .aff { margin: 0; font-size: 13px; color: var(--body); }
+  #sleeve .stat { margin: 14px 0 0; padding-top: 12px; border-top: 2px dashed var(--hair); font-size: 12.5px; color: var(--muted); }
+  #sleeve .stat b { color: var(--ink0); font-variant-numeric: tabular-nums; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: var(--ink0); color: #fff; font-size: 13px; font-weight: 600; }
+
+  /* 턴테이블: 앞에서 살짝 내려다보는 각도 */
+  #deck { width: min(620px, 55%); margin-right: clamp(-52px, -2.8vw, -18px); z-index: 2; perspective: 1000px;
+          translate: 0 calc(var(--p, 0) * -46vh); }
+  .plinth { position: relative; aspect-ratio: 4 / 3; border: 2px solid var(--ink0); border-radius: 30px; padding: 12px;
+            background: linear-gradient(160deg, #fbf7ea 0%, #f0ead8 62%, #e2dcc8 100%);
+            box-shadow: 0 54px 80px -42px rgba(10,10,10,.55), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -8px 0 rgba(10,10,10,.06);
+            transform: rotateX(calc(30deg + var(--py, 0) * -4deg)) rotateY(calc(var(--px, 0) * 5deg)) rotateZ(-7deg); transform-style: preserve-3d; }
+  .plinth .brand { position: absolute; left: 6%; top: 3.5%; margin: 0; font: 700 10px/1 ui-monospace, "SF Mono", Menlo, monospace;
+                   letter-spacing: .2em; color: #57534a; }
+  .platter { position: absolute; left: 6%; top: 50%; width: 66%; aspect-ratio: 1; translate: 0 -50%; display: grid; place-items: center; }
+  .record { position: relative; width: 93%; aspect-ratio: 1; border-radius: 50%;
+            background: radial-gradient(circle, transparent 0 86%, #0a0a0a 86% 89%, #1b2632 89% 94%, transparent 94%),
+                        radial-gradient(circle at 34% 28%, rgba(255,255,255,.16), transparent 40%),
+                        repeating-radial-gradient(circle, #101a24 0 1.5px, #0a1118 1.5px 3.4px);
+            filter: drop-shadow(0 12px 14px rgba(10,10,10,.32));
+            rotate: 0deg; cursor: grab; }
+  .dither { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%;
+            image-rendering: pixelated; pointer-events: none; mix-blend-mode: screen; }
+  .label { position: absolute; inset: 22%; border-radius: 50%; background: var(--hot); overflow: hidden; }
+  .label svg { display: block; width: 100%; height: 100%; }
+  .label text { fill: var(--ink0); font-family: "Pretendard Variable", Pretendard, sans-serif; }
+    .lbl-name { font-size: 31px; font-weight: 800; letter-spacing: -.06em; }
+    .spindle { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; translate: -50% -50%; border-radius: 50%;
+             background: var(--canvas); border: 2px solid var(--ink0); box-sizing: border-box; z-index: 3; }
+  .arm { position: absolute; right: 1%; top: 1%; width: 50%; aspect-ratio: 1; overflow: visible; z-index: 4; pointer-events: none;
+         filter: drop-shadow(0 8px 7px rgba(10,10,10,.16)); }
+  .arm g { transform-box: view-box; transform-origin: 152px 46px; }
+  .arm .lift { transform: rotate(calc(var(--p, 0) * 17deg)); }
+  .arm .drop { animation: armDrop 1.15s cubic-bezier(.22,1.2,.36,1) .55s both; }
+  @keyframes armDrop { from { transform: rotate(19deg); } to { transform: rotate(0deg); } }
+  .controls { position: absolute; right: 7%; bottom: 8%; display: flex; align-items: center; gap: clamp(8px, 1vw, 13px); }
+  .led { width: 7px; height: 7px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 0 2px rgba(10,10,10,.14); }
+  .knob { position: relative; width: clamp(22px, 2.5vw, 30px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--ink0);
+          background: #fffaf0; box-shadow: inset 0 -3px 0 rgba(10,10,10,.1); }
+  .knob::after { content: ""; position: absolute; left: 50%; top: 14%; width: 2px; height: 32%; margin-left: -1px; border-radius: 2px; background: var(--ink0); }
+  .knob.alt { background: var(--ink0); }
+  .knob.alt::after { background: var(--canvas); }
+  .rpm { font: 700 10px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .1em; color: #57534a; }
+
+  @media (max-height: 780px) and (min-width: 821px) {
+    #deck { width: min(510px, 52%); }
+    #sleeve { width: min(390px, 42%); padding: 24px 26px 24px 84px; }
+    #sleeve h1 { font-size: 50px; }
+    #sleeve .lead { margin-bottom: 14px; }
+    #sleeve .tracks { gap: 5px; margin-bottom: 12px; }
+  }
+  @media (max-width: 820px) {
+    #intro { height: auto; min-height: 100svh; padding: 84px 20px 104px; }
+    #stage { flex-direction: column; }
+    #sleeve { order: 1; width: min(430px, 100%); padding: 22px 22px 20px; transform: rotate(.8deg); translate: none; }
+    .plinth .brand { display: none; }
+    #sleeve h1 { font-size: 46px; }
+    #sleeve .lead { font-size: 14px; margin-bottom: 14px; }
+    #sleeve .tracks { margin-bottom: 14px; }
+    #deck { order: 2; width: min(420px, 86%); margin: -18px auto 0; translate: 0 calc(var(--p, 0) * -30vh); }
+  }
+  /* 짧은 화면(가로 820 이하 + 높이 740 이하): 소개 카드와 턴테이블을 줄여 '프로젝트 보기'까지 한 화면에 */
+  @media (max-width: 820px) and (max-height: 740px) {
+    #intro { padding: 68px 16px 72px; }
+    #sleeve { padding: 20px 18px 16px; }
+    #sleeve h1 { font-size: 42px; }
+    #sleeve .lead { font-size: 13px; margin-bottom: 12px; }
+    #sleeve .chips { margin-bottom: 12px; }
+    #sleeve .tracks { gap: 4px; margin-bottom: 10px; padding-top: 9px; }
+    #sleeve .aff { font-size: 12.5px; }
+    #sleeve .stat { margin-top: 10px; padding-top: 9px; }
+    #deck { width: min(330px, 78%); margin: 2px auto 0; }
+    .down { bottom: 14px; padding: 8px 16px; font-size: 13px; }
+  }
+  @media (max-width: 820px) and (max-height: 620px) {
+    #intro { padding: 58px 14px 56px; }
+    #sleeve { padding: 18px 16px 14px; }
+    #sleeve h1 { font-size: 38px; margin-bottom: 8px; }
+    #sleeve .lead { font-size: 12.5px; margin-bottom: 10px; }
+    #sleeve .chips { margin-bottom: 10px; }
+    #sleeve .chip { padding: 3px 10px; font-size: 12px; }
+    #sleeve .tracks { gap: 3px; margin-bottom: 9px; padding-top: 8px; }
+    #sleeve .tracks li { font-size: 12.5px; }
+    #sleeve .aff { font-size: 12px; }
+    #sleeve .stat { margin-top: 8px; padding-top: 8px; font-size: 11.5px; }
+    #deck { width: min(258px, 72%); margin-top: 0; }
+    .down { bottom: 4px; padding: 7px 14px; font-size: 12.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .arm .drop { animation: none; } }
+  /* ---------- 프로젝트 목록 ---------- */
+  #work { position: relative; z-index: 1; padding: 120px 6vw 160px; }  /* 인트로와 같은 어두운 바탕 위 크림 글자 */
+  #work > h2 { margin: 0 0 8px; color: var(--canvas); font-size: clamp(40px, 5vw, 56px); font-weight: 800; letter-spacing: -.045em; }
+  #work > p { margin: 0 0 40px; color: rgba(255,250,240,.75); font-size: 16px; }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--canvas); color: var(--canvas); }
+  .rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%); gap: 32px; padding: 32px 0; border-bottom: 1px solid rgba(255,250,240,.16); }
+  .rows .when { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: rgba(255,250,240,.62); font-variant-numeric: tabular-nums; }
+  .rows h3 { margin: 0 0 10px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
+  .rows p.sum { margin: 0 0 16px; max-width: 60ch; font-size: 15px; line-height: 1.6; color: rgba(255,250,240,.8); }
+  .rows .tags li { background: rgba(255,250,240,.1); color: var(--canvas); }
+  .rows .tags li.tbd { background: none; border-color: rgba(255,250,240,.4); color: rgba(255,250,240,.7); }
+  .go { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 170px; padding: 24px; border: 0; border-radius: 24px;
+        background: var(--c); color: var(--ink0); text-align: left; cursor: pointer; font: inherit; transition: transform .25s cubic-bezier(.16,1,.3,1); }
+  .go:hover, .go:focus-visible { transform: translateY(-4px); }
+  .go .mk { width: 44px; height: 44px; }
+  .go b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+  .go span { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: rgba(10,10,10,.75); }
+  .go i { position: absolute; right: 20px; bottom: 20px; font-style: normal; font-size: 13px; font-weight: 700; }
+  @media (max-width: 640px) { #work { padding-left: 24px; padding-right: 24px; } .rows > li { grid-template-columns: 1fr; gap: 20px; } .go { min-height: 120px; } }
+  @media (prefers-reduced-motion: reduce) { .go { transition: none; } }
+  #mapzone { height: 100vh; }
+  /* 지도 칸에 들어왔을 때만 지도 UI를 보임 */
+  .scrim, #plate, #pins, #zoom, #link, footer, #hint, #back { transition: opacity .35s ease-out, visibility .35s; }
+  body:not(.map) :is(.scrim, #plate, #pins, #zoom, #link, footer, #hint, #back) { opacity: 0; visibility: hidden; }
+  body:not(:has(#card.open)) #zoom { opacity: 0; visibility: hidden; }  /* 고정 시점에선 확대 버튼 숨김 */
+  #back { position: fixed; z-index: 20; left: 50%; top: 16px; transform: translateX(-50%); padding: 9px 16px; border: 0; border-radius: 12px;
+          background: var(--canvas); color: var(--ink0); font-size: 13px; font-weight: 600; cursor: pointer; }
+  #back:hover { background: var(--strong); }
+  #hint { position: fixed; z-index: 4; right: 78px; bottom: 30px; margin: 0; padding: 10px 16px; border-radius: 9999px;
+          background: rgba(10,10,10,.72); color: #fff; font-size: 13.5px; font-weight: 600; pointer-events: none; backdrop-filter: blur(6px); }
+  #hint[hidden] { display: none; }
+  #card .crumb { display: inline-flex; margin: 0 0 12px; padding: 4px 12px; border: 0; border-radius: 9999px; background: rgba(255,250,240,.75);
+                 color: var(--ink0); font: 600 12.5px/1.4 "Pretendard Variable", Pretendard, sans-serif; cursor: pointer; }
+  #card .crumb:hover { background: var(--canvas); }
+  #card .band { margin: 0 -28px; padding: 22px 72px 26px 28px; background: var(--c); }
+  #card .band h2 { margin: 0; padding: 0; background: none; }
+  .scrim { position: fixed; left: 0; bottom: 0; width: min(760px, 90vw); height: 300px; pointer-events: none;
+           background: radial-gradient(ellipse at 0% 100%, rgba(12,10,8,.85) 0%, rgba(12,10,8,.45) 45%, rgba(12,10,8,0) 72%); }
+  #plate { position: fixed; left: 24px; bottom: 36px; pointer-events: none; color: var(--canvas); max-width: calc(100vw - 48px); }
+  #where[hidden] { display: none; }
+  #where { margin: 0; font-size: clamp(36px, 6vw, 88px); font-weight: 800; letter-spacing: -.05em; line-height: 1.02;
+           text-wrap: balance; text-shadow: 0 2px 18px rgba(5,9,14,.65); }
+  #plate .meta { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 13px; color: rgba(255,250,240,.68);
+                 font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  #sub { display: flex; align-items: center; gap: 8px; font-family: "Pretendard Variable", Pretendard, sans-serif; font-weight: 600; color: var(--canvas); letter-spacing: -.01em; }
+  #sub::before { content: ""; width: 8px; height: 8px; background: var(--hot); }
+  .scale { display: flex; align-items: center; gap: 8px; }
+  #bar { display: block; height: 6px; border: 1.5px solid rgba(255,250,240,.75); border-top: 0; width: 80px; transition: width .2s ease-out; }
+  /* 지도 범례식 이름표: 각진 라벨 + 번호 + 장소별 기호, 아래로 가는 지시선. 그림자·글로우 없음 */
+  .pin { position: fixed; transform: translate(-50%, calc(-100% - 10px)); padding: 6px 12px 6px 9px; border: 1.5px solid var(--ink0); border-radius: 9999px;
+         background: var(--canvas); color: var(--ink0); font-size: 13px; font-weight: 600; line-height: 1.3;
+         box-shadow: 0 10px 20px -12px rgba(10,10,10,.65); white-space: nowrap; cursor: pointer; display: flex; gap: 7px; align-items: center;
+         transition: background .16s ease-out, scale .28s cubic-bezier(.16,1,.3,1), box-shadow .28s ease-out; }
+  .pin:hover, .pin:focus-visible { scale: 1.045; box-shadow: 0 16px 24px -14px rgba(10,10,10,.7); }
+  .pin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; margin-left: -1px; height: 10px; background: var(--canvas); }
+  .pin .mk, h2 .mk { width: 12px; height: 12px; flex: none; }
+  .pin b { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pin span { min-width: 18px; padding: 2px 6px; box-sizing: border-box; border-radius: 9999px; background: var(--strong); font-size: 11.5px; font-weight: 700; text-align: center; color: var(--ink0); }
+  .pin:hover, .pin:focus-visible { background: var(--c, var(--strong)); }
+  .pin:hover b, .pin:focus-visible b { color: var(--ink0); }
+  .pin:hover::after, .pin:focus-visible::after { background: var(--c, var(--strong)); }
+
+  /* 커리어: 이름표를 누르면 화면 가운데 유리 패널에 연대표로 */
+  /* 장소·건물 이력은 오른쪽에 붙은 유리 패널(지도·건물이 가려지지 않게), 전체 이력만 화면 가운데 */
+  #veil { position: fixed; inset: 0; z-index: 5; background: rgba(12,10,8,.55); opacity: 0; visibility: hidden; transition: opacity .3s ease-out, visibility .3s; }
+  #card { position: fixed; z-index: 10; top: 64px; right: 20px; width: min(420px, calc(100vw - 40px)); max-height: calc(100vh - 84px); overflow: auto;
+          box-sizing: border-box; padding: 0 28px 8px; border-radius: 24px; background: var(--canvas); color: var(--ink0); --c: var(--card);
+          box-shadow: 0 30px 70px -36px rgba(10,10,10,.7);
+          opacity: 0; visibility: hidden; transform: translateX(24px);
+          transition: opacity .3s ease-out, transform .45s cubic-bezier(.16,1,.3,1), visibility .3s; }
+  #card.open { opacity: 1; visibility: visible; transform: none; }
+  #card.center { top: 50%; left: 50%; right: auto; width: min(780px, calc(100vw - 32px)); max-height: min(82vh, 820px); padding: 0 38px 14px;
+                 transform: translate(-50%, -47%) scale(.97); }
+  #card.center.open { transform: translate(-50%, -50%); }
+  #card.open.center ~ #veil { opacity: 1; visibility: visible; }
+  #card.open:not(.center) ~ #zoom { right: calc(min(420px, 100vw - 40px) + 36px); }
+  #link { position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #card:focus { outline: none; }
+  #card button.x { position: absolute; z-index: 1; top: 18px; right: 18px; width: 40px; height: 40px; border: 0; border-radius: 12px;
+                   background: var(--canvas); color: var(--ink0); display: grid; place-items: center; cursor: pointer; }
+  #card button.x:hover { background: var(--strong); }
+  #card h2 { margin: 0 -28px 0; padding: 30px 72px 26px 28px; background: var(--c); display: flex; align-items: center; gap: 10px;
+             font-size: clamp(28px, 3vw, 40px); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
+  #card.center h2 { margin: 0 -38px; padding: 36px 80px 30px 38px; }
+  #card h2 .mk { width: 18px; height: 18px; }
+  #card h2 b { font-size: 16px; font-weight: 600; color: rgba(10,10,10,.6); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  #card .count { margin: 0 0 22px; padding: 14px 0 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl > li { display: grid; grid-template-columns: minmax(150px, max-content) 1fr; gap: 0 26px; }
+  .tl .when { padding-top: 3px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--body); font-variant-numeric: tabular-nums; text-align: right; }
+  .tl .where { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 12px; border: 0; border-radius: 9999px; background: var(--c, var(--card));
+               cursor: pointer; font: 600 12.5px/1.4 "Pretendard Variable", Pretendard, sans-serif; color: var(--ink0); white-space: nowrap; }  /* 긴 장소명(블루엘리펀트 성수)도 한 줄 */
+  .tl .where:hover { background: var(--strong); }
+  #card:not(.center) .tl > li { grid-template-columns: 1fr; }
+  #card:not(.center) .tl .when { text-align: left; padding: 0 0 6px 26px; border-left: 2px solid var(--hair); }
+  #card:not(.center) .tl .when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }  /* 날짜와 장소 버튼이 좁으면 깔끔히 다음 줄로 */
+  #card:not(.center) .tl .where { margin-top: 0; }
+  .tl .body { position: relative; padding: 0 0 28px 26px; border-left: 2px solid var(--hair); }
+  .tl > li:last-child .body { border-left-color: transparent; }
+  .tl .body::before { content: ""; position: absolute; left: -8px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--c, var(--hot)); box-sizing: border-box; border: 2px solid var(--ink0); }
+  .tl h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; letter-spacing: -.025em; line-height: 1.4; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+  .tags li { padding: 4px 12px; border-radius: 9999px; background: var(--card); font-size: 13px; font-weight: 500; color: var(--ink0); }
+  .tags li.tbd { background: none; border: 1px dashed #9a9a9a; color: var(--muted); }
+  .tl p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.6; color: var(--body); }
+  .tl ul.facts { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: var(--body); }
+  .tbd { color: var(--muted); font-style: italic; }
+  #zoom { position: fixed; right: 20px; bottom: 36px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: var(--canvas); }
+  #zoom button { position: relative; z-index: 1; width: 44px; height: 44px; border: 0; background: none; color: var(--ink0); display: grid; place-items: center; cursor: pointer; }
+  #zoom button + button { border-top: 1px solid var(--hair); }
+  #zoom button:hover { background: var(--strong); }
+  footer { position: fixed; left: 24px; bottom: 12px; font-size: 12px; color: rgba(255,250,240,.5); pointer-events: none; }
+
+  @media (hover: none), (pointer: coarse), (max-width: 820px) {
+    #top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; }
+    .down { min-height: 44px; display: inline-flex; align-items: center; padding: 12px 20px; }
+    #back { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; }
+    #card button.x { width: 44px; height: 44px; }
+    .tl .where { min-height: 36px; padding: 8px 12px; }
+  }
+  @media (hover: none) and (max-width: 640px) {
+    .pin { padding-top: 9px; padding-bottom: 9px; }
+  }
+  @media (max-width: 640px) {
+    #top { left: 12px; right: 12px; top: 12px; }
+    #top .me span { display: none; }
+    #back { top: auto; bottom: 88px; }
+    #card .band { margin: 0 -20px; padding: 18px 64px 20px 20px; }
+    .tl > li { grid-template-columns: 1fr; }
+    .tl .when { text-align: left; padding: 0 0 6px 26px; border-left: 2px solid var(--hair); }
+    #card:not(.center) { top: auto; bottom: 12px; right: 12px; max-height: 52vh; transform: translateY(24px); }
+    #card { padding: 0 20px 8px; }
+    #card h2 { margin: 0 -20px; padding: 24px 64px 20px 20px; }
+    #card.open:not(.center) ~ #zoom { display: none; }
+    body:has(#card.open) #back { opacity: 0; visibility: hidden; }
+    #plate { left: 16px; bottom: auto; top: 72px; }
+    #where { font-size: 34px; }
+    .scrim { bottom: auto; top: 0; height: 240px; transform: scaleY(-1); }
+    #zoom { right: 12px; bottom: 24px; }
+    #hint { left: 50%; right: auto; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 130px); text-align: center; font-size: 12.5px; }
+    footer { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #card, #veil, .pin, #bar { transition: none; } }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<header id="top">
+  <p class="me"><b>이진기</b> <span>춘천 · <time id="clock"></time></span></p>
+  <nav aria-label="바로가기"><a href="#work">프로젝트</a><a href="#mapzone">지도</a><a href="mailto:lethegod@naver.com">연락</a></nav>
+</header>
+<div id="page">
+  <section id="intro" aria-label="소개">
+    <div id="wave" aria-hidden="true"></div>
+    <div id="stage">
+      <div id="deck" aria-hidden="true">
+        <div class="plinth">
+          <p class="brand">JINGI · LJ-01</p>
+          <div class="platter">
+            <div class="record">
+              <div class="label">
+                <svg viewBox="0 0 120 120" role="presentation">
+                  <text class="lbl-name" x="60" y="54" text-anchor="middle">이진기</text>
+                </svg>
+              </div>
+            </div>
+            <span class="spindle"></span>
+          </div>
+          <svg class="arm" viewBox="0 0 200 200" aria-hidden="true">
+            <g class="lift"><g class="drop">
+              <path d="M152 46 L168 21" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="168" cy="21" r="12" fill="#0a0a0a"/>
+              <path d="M152 46 C 151 98, 127 131, 86 151" fill="none" stroke="#0a0a0a" stroke-width="9" stroke-linecap="round"/>
+              <path d="M152 46 C 151 98, 127 131, 86 151" fill="none" stroke="#f5f0e0" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="73" y="144" width="21" height="10" rx="3" fill="#0a0a0a" transform="rotate(-27 83 149)"/>
+              <path d="M80 153 L77 162" stroke="#0a0a0a" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="152" cy="46" r="17" fill="#ebe6d6" stroke="#0a0a0a" stroke-width="2"/>
+              <circle cx="152" cy="46" r="6" fill="#0a0a0a"/>
+            </g></g>
+          </svg>
+          <div class="controls"><span class="led"></span><span class="knob"></span><span class="knob alt"></span><span class="rpm">33⅓</span></div>
+        </div>
+      </div>
+      <article id="sleeve">
+        <h1>이진기</h1>
+        <p class="lead">음악과 서브컬처를 읽고,<br>현장의 동선과 리듬을 설계합니다.</p>
+        <ul class="chips">
+          <li class="chip">MICE · 문화행사 기획</li>
+          <li class="chip">TOEIC 985</li>
+        </ul>
+        <ol class="tracks">
+          <li><b>01</b>페스티벌 백스테이지</li>
+          <li><b>02</b>파티 · 클럽 운영</li>
+          <li><b>03</b>디제잉</li>
+        </ol>
+        <p class="aff">한림대 경영학 · MICE기획경영전공</p>
+        <p class="stat">지역 <b id="count"></b>곳 · 장소 <b id="scount"></b>곳 · 프로젝트 <b id="pcount"></b>개 <span id="years"></span></p>
+      </article>
+    </div>
+    <a class="down" href="#work">프로젝트 보기 <span aria-hidden="true">↓</span></a>
+  </section>
+  <section id="work" aria-labelledby="workTitle">
+    <h2 id="workTitle">프로젝트</h2>
+    <p>축제·포럼·쇼룸 오프닝까지, 기획서와 현장 운영. 오른쪽 카드를 누르면 그 장소의 건물로 지도가 날아가요.</p>
+    <ol class="rows" id="rows"></ol>
+  </section>
+  <section id="mapzone" aria-label="프로젝트 지도"></section>
+</div>
+<button id="back">↑ 프로젝트 목록</button>
+<p id="hint">지역 이름표를 누르면 이력이 열려요</p>
+<div class="scrim" aria-hidden="true"></div>
+<section id="plate" aria-label="지금 보는 곳">
+  <p id="where" aria-live="polite" hidden></p>
+  <p class="meta"><span id="sub">전체 보기</span><span id="coord"></span><span class="scale" aria-hidden="true"><i id="bar"></i><span id="scaleTxt"></span></span></p>
+</section>
+<div id="pins"></div>
+<aside id="card" tabindex="-1" role="dialog" aria-label="프로젝트 상세"><button class="x" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="cardBody"></div></aside>
+<div id="veil" aria-hidden="true"></div>
+<svg id="link" aria-hidden="true"><line stroke-width="1.5"/><rect width="10" height="10" stroke="#0e0e0e" stroke-width="2"/></svg>
+<nav id="zoom" aria-label="지도 확대·축소">
+  <button id="zin" aria-label="확대"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zout" aria-label="축소"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <button id="home" aria-label="전체 보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></button>
+</nav>
+<footer>높이 = 10km 칸 평균 고도 · 건물: © OpenStreetMap 기여자 · 항공사진: Esri · 국경: Natural Earth · 고도: AWS Terrain Tiles</footer>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="terrain.js"></script>
+<script src="sites.js"></script>
+<script src="projects.js?v=5"></script>
+<script src="wave-mesh.js"></script>
+<script>
+THREE.ColorManagement.legacyMode = false;
+const T = window.TERRAIN, KX = 111.32 * Math.cos(T.lat0 * Math.PI / 180), KZ = 110.54;
+const toXZ = (lat, lon) => [(lon - T.lon0) * KX, -(lat - T.lat0) * KZ];
+const heightOf = e => 1.2 + Math.pow(e / 2200, 0.6) * 75;  // 낮은 땅의 굴곡도 보이게 지수로 누름
+
+// ---------- 프로젝트를 칸(위치)별로 묶기 ----------
+const nearest = (x, z) => T.cells.reduce((b, c, i) => {
+  const d = (c[0] - x) ** 2 + (c[1] - z) ** 2; return d < b[1] ? [i, d] : b; }, [-1, Infinity])[0];
+const spots = new Map(); // 칸 번호 → {place, items}
+for (const p of PROJECTS) {
+  const i = nearest(...toXZ(p.lat, p.lon));
+  if (!spots.has(i)) spots.set(i, { cell: i, place: p.place.split(" ").slice(0, 2).join(" "), items: [] });
+  spots.get(i).items.push(p);
+}
+document.getElementById("count").textContent = spots.size;
+document.getElementById("pcount").textContent = PROJECTS.length;
+{ const ys = PROJECTS.map(p => p.when.match(/\d{4}/)?.[0]).filter(Boolean).sort();
+  document.getElementById("years").textContent = ys.length ? `${ys[0]}–${ys.at(-1)}` : ""; }
+
+// ---------- 장면 ----------
+const view = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));  // 레티나 2배는 픽셀이 1.8배라 확대 중 프레임이 떨어짐
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x1a1713, 1500, 2800);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 6000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enabled = false;  // 장소를 누르기 전엔 시점·줌 고정 (showCard에서 풀고 close에서 다시 잠금)
+// 처음 본 각도에서 크게 벗어나지 않게: 기울기·방향 범위를 좁히고 회전·이동을 둔하게
+controls.rotateSpeed = 0.4; controls.panSpeed = 0.7;
+controls.minDistance = 0.3; controls.maxDistance = 3200;  // 휴대폰 두 손가락 확대는 OrbitControls가 처리
+const HOME = { target: new THREE.Vector3(20, 0, 130), pos: new THREE.Vector3(-120, 600, 1060) };
+// 세로로 긴 화면(모바일)에서도 한반도 전체가 들어오도록 거리를 늘림
+const HOME_BASE = HOME.pos.clone().sub(HOME.target);
+function fitHome() {
+  const f = Math.min(2.2, Math.max(1, 0.8 / (innerWidth / innerHeight)));
+  // 좁은 화면: 위쪽에 붙는 지명·좌표가 이름표와 겹치지 않게 장면을 살짝 아래로 내린다
+  HOME.target.set(20, innerWidth <= 820 ? 50 : 0, 130);
+  HOME.pos.copy(HOME.target).addScaledVector(HOME_BASE, f);
+  scene.fog.far = 2800 * f; scene.fog.near = 1500 * f;
+  controls.maxDistance = HOME.pos.distanceTo(HOME.target) * 1.05;  // 처음 화면보다 더 멀어지지 않게
+}
+fitHome();
+camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+const VIEW = HOME_BASE.clone().normalize(), POLAR = Math.acos(VIEW.y), AZ = Math.atan2(VIEW.x, VIEW.z);
+controls.minPolarAngle = POLAR - 0.16; controls.maxPolarAngle = POLAR + 0.1;   // 약 -9° ~ +6°
+controls.minAzimuthAngle = AZ - 0.35; controls.maxAzimuthAngle = AZ + 0.35;  // 좌우 약 ±20°
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+scene.add(new THREE.HemisphereLight(0xfff6e8, 0x3b3329, 0.8));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.castShadow = true;
+sun.shadow.mapSize.setScalar(2048);  // 그림자 범위를 카메라 거리에 맞춰 줄이므로 2048이면 충분
+const SUN_DIR = new THREE.Vector3(-500, 900, 400).normalize();  // 그림자 범위는 루프에서 카메라 거리에 맞춤
+sun.shadow.bias = -0.0005;
+scene.add(sun, sun.target);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.35 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// ---------- 블록 ----------
+const S = T.step * 0.8;
+// 전체 보기용 매끈한 블록: 모서리가 둥근 기둥 + 아래로 갈수록 살짝 어두운 그라데이션 + 은은한 광택
+const geo = (() => {
+  const r = S * 0.28, h = S / 2, sh = new THREE.Shape();
+  sh.moveTo(-h + r, -h); sh.lineTo(h - r, -h); sh.quadraticCurveTo(h, -h, h, -h + r); sh.lineTo(h, h - r);
+  sh.quadraticCurveTo(h, h, h - r, h); sh.lineTo(-h + r, h); sh.quadraticCurveTo(-h, h, -h, h - r);
+  sh.lineTo(-h, -h + r); sh.quadraticCurveTo(-h, -h, -h + r, -h);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 5 }).rotateX(-Math.PI / 2);
+  const y = g.attributes.position, c = [];
+  for (let i = 0; i < y.count; i++) { const k = 0.55 + 0.45 * y.getY(i); c.push(k, k, k); }  // y는 0(바닥)~1(꼭대기)
+  g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+  return g;
+})();
+const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.4 });
+// 전체 보기 디더: 빛 받은 밝기를 화면 고정 네모 칸의 밀도로 바꿈 (8×8 Bayer). 블록 꼭대기는 빽빽, 아래로 갈수록 성기게 흩어짐.
+// 주황(내 프로젝트) 칸은 디더 없이 꽉 채워 강조 유지. 확대해 땅이 평평해지면 uDither가 0이 되어 단색 땅으로 돌아감
+const ditherU = { value: 1 }, cellU = { value: 2 * renderer.getPixelRatio() };
+mat.onBeforeCompile = sh => {
+  sh.uniforms.uDither = ditherU; sh.uniforms.uCell = cellU;
+  sh.vertexShader = sh.vertexShader.replace("void main() {", "varying float vY;\nvoid main() {\n  vY = position.y;");  // 블록 안 높이 0(바닥)~1(꼭대기)
+  sh.fragmentShader = sh.fragmentShader.replace("void main() {", `uniform float uDither; uniform float uCell; varying float vY;
+float b2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+float b4(vec2 a) { return b2(0.5 * a) * 0.25 + b2(a); }
+float b8(vec2 a) { return b4(0.5 * a) * 0.25 + b2(a); }
+void main() {`).replace("#include <dithering_fragment>", `#include <dithering_fragment>
+  if (vColor.r < vColor.b + 0.3) {
+    vec3 c = gl_FragColor.rgb;
+    float d = pow(vY, 1.6);  // 막대 디더처럼 꼭대기는 꽉, 바닥으로 갈수록 성기게
+    vec3 dc = d > b8(gl_FragCoord.xy / uCell) ? c * 1.05 : c * 0.4;
+    gl_FragColor.rgb = mix(c, dc, uDither);
+  }`);
+};
+const blocks = new THREE.InstancedMesh(geo, mat, T.cells.length);
+blocks.castShadow = blocks.receiveShadow = true;
+blocks.frustumCulled = false;  // 이 three.js 버전은 블록 하나 크기로 화면 밖 판정을 해서, 확대하면 지형 전체가 사라짐
+const m = new THREE.Matrix4(), col = new THREE.Color();
+// 높을수록 밝게: 어두운 배경에서 산맥 굴곡이 보이도록
+const BASE = [], GROUND = new THREE.Color(0x231e18);  // 확대하면 모든 칸이 이 땅색으로 바뀜 (지도색 항공사진의 어두운 톤과 맞춰 경계가 안 보이게)
+const LOW = new THREE.Color(0x776b57), HIGH = new THREE.Color(0xdccdb2), N_LOW = new THREE.Color(0x3a3228), N_HIGH = new THREE.Color(0x776b57), HOT = new THREE.Color(0xff4d8b);
+T.cells.forEach(([x, z, e, south], i) => {
+  m.makeScale(1, heightOf(e), 1).setPosition(x, 0, z);
+  blocks.setMatrixAt(i, m);
+  const k = Math.min(e / 1200, 1);
+  BASE[i] = (spots.has(i) ? HOT : col.copy(south ? LOW : N_LOW).lerp(south ? HIGH : N_HIGH, k)).clone();
+  blocks.setColorAt(i, BASE[i]);
+});
+scene.add(blocks);
+
+// 프로젝트 칸 위로 은은한 빛기둥
+const beams = [];
+for (const s of spots.values()) {
+  const [x, z, e] = T.cells[s.cell], h = heightOf(e);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 60, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xff4d8b, transparent: true, opacity: 0.25, depthWrite: false }));
+  beam.position.set(x, h + 30, z); scene.add(beam); beams.push(beam); s.beam = beam;
+  s.topY = h + 62; s.top = new THREE.Vector3(x, s.topY, z);
+}
+
+// ---------- 프로젝트 장소: 실제 위치·실제 축척 지도 ----------
+// 1 단위 = 1km. 건물 좌표는 미터라 0.001배. 확대하면 지형 블록이 낮아지고 그 자리에 항공사진이 깔린 뒤 건물이 솟는다(영상의 지구본→건물 전환).
+const FLAT_H = 0.02, LIFT = 2;  // 평평해진 땅 높이(20m), 건물 높이 과장 배율
+// 건물 수천 채를 한 덩어리 도형으로 합쳐 그리기 호출을 줄임 (강조 / 주변 두 덩어리)
+function mergedBuildings(list) {
+  const pos = [], nrm = [];
+  for (const b of list) {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(b.p.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: b.h, bevelEnabled: false })
+      .rotateX(-Math.PI / 2).toNonIndexed();
+    pos.push(...g.attributes.position.array); nrm.push(...g.attributes.normal.array); g.dispose();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
+  return g;
+}
+// 실사 색 대신 밝기만 살려 Bayer 디더(켜짐/꺼짐 네모 칸)로 다시 칠함: 멀리선 톤으로 뭉치고 가까이 가면 픽셀로 부서짐
+// 물은 거의 빈 칸, 시가지·도로는 빽빽한 칸. 꺼진 칸에도 옅은 바탕(tint)을 깔아 지형 형태는 남김
+const INK = [0xa3, 0x97, 0x80], BG = [0x15, 0x12, 0x0e], TINT = 0.16, CELL = 2;  // 칸 색은 건물보다 어둡게 해 건물이 떠 보이게
+const BAYER = (() => {  // 8×8 순서 디더 행렬 (0~63)
+  let m = [[0]];
+  for (let n = 1; n < 8; n *= 2) m = [...m.map(r => [...r.map(v => 4 * v), ...r.map(v => 4 * v + 2)]), ...m.map(r => [...r.map(v => 4 * v + 3), ...r.map(v => 4 * v + 1)])];
+  return m;
+})();
+function dither(ctx, w, h, gamma) {
+  const im = ctx.getImageData(0, 0, w, h), d = im.data;
+  const base = BG.map((c, k) => c + (INK[k] - c) * TINT);
+  for (let y = 0; y < h; y += CELL) for (let x = 0; x < w; x += CELL) {
+    let l = 0, n = 0;  // 칸 안 평균 밝기
+    for (let j = y; j < Math.min(y + CELL, h); j++) for (let i = x; i < Math.min(x + CELL, w); i++) {
+      const o = (j * w + i) * 4; l += 0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2]; n++;
+    }
+    l = Math.min(1, Math.max(0, (l / n / 255 - 0.06) * 1.9)) ** gamma;  // 위성사진은 대체로 어두워 대비를 넓힘
+    const c = l > (BAYER[(y / CELL) % 8][(x / CELL) % 8] + 0.5) / 64 ? INK : base;
+    for (let j = y; j < Math.min(y + CELL, h); j++) for (let i = x; i < Math.min(x + CELL, w); i++) {
+      const o = (j * w + i) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2];
+    }
+  }
+  ctx.putImageData(im, 0, 0);
+}
+// 바닥 항공사진: 타일을 캔버스 한 장에 이어 붙이고 가장자리를 둥글게 흐려 주변 땅에 녹아들게
+function photoPlane(I, cx, cz, y, inner, gamma) {
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+  cv.width = I.nx * 256; cv.height = I.ny * 256;
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  tex.magFilter = THREE.NearestFilter;  // 가까이서 칸이 흐려지지 않고 또렷한 네모로
+  let left = I.nx * I.ny;
+  for (let j = 0; j < I.ny; j++) for (let i = 0; i < I.nx; i++) {
+    const im = new Image();
+    im.onload = () => {
+      ctx.drawImage(im, i * 256, j * 256);
+      if (--left === 0) {  // 다 붙인 뒤 한 번만: 지도 색으로 바꾸고 가장자리 흐림
+        dither(ctx, cv.width, cv.height, gamma);
+        const r = Math.min(cv.width, cv.height) / 2, grad = ctx.createRadialGradient(cv.width / 2, cv.height / 2, r * inner, cv.width / 2, cv.height / 2, r);
+        grad.addColorStop(0, "#000"); grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = grad; ctx.fillRect(0, 0, cv.width, cv.height);
+      }
+      if (left === 0) { tex.needsUpdate = true; warm(); }  // 다 칠한 뒤 한 번만 GPU로 올림
+    };
+    im.src = `tiles/${I.z}_${I.x0 + i}_${I.y0 + j}.jpg`;
+  }
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry((I.se[0] - I.nw[0]) / 1000, (I.se[1] - I.nw[1]) / 1000),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  mesh.frustumCulled = false;  // 미리 GPU에 올려 두려면 화면 밖이어도 그려져야 함
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(cx + (I.nw[0] + I.se[0]) / 2000, FLAT_H + y, cz + (I.nw[1] + I.se[1]) / 2000);
+  mesh.visible = false; scene.add(mesh);
+  return mesh;
+}
+const VENUE_TALL = 3;
+const sites = SITES.map(st => {
+  const [cx, cz] = toXZ(...st.center), group = new THREE.Group();
+  // 내 프로젝트 장소(주황)만 지도 전체의 주황 강조와 같은 색, 주변 시가지는 사진보다 살짝 밝은 회청
+  // 행사를 운영한 곳은 주변보다 크게: 행사장 건물(c=2) 3배, 캠퍼스(c=1) 1.6배 높이. 바닥 모양은 실제 그대로
+  for (const [c, color, emissive, tall] of [[1, 0x8d8a84, 0x16140f, 1.6], [0, 0xbcb1a0, 0x1a1510, 1]]) {
+    const list = st.buildings.filter(b => b.c === c);
+    if (!list.length) continue;
+    const mesh = new THREE.Mesh(mergedBuildings(list), new THREE.MeshStandardMaterial({ color, roughness: 0.75, emissive }));
+    mesh.scale.y = tall;
+    mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+    group.add(mesh);
+  }
+  group.position.set(cx, FLAT_H + 0.006, cz); group.visible = false; scene.add(group);
+  // 넓은 사진(중간 거리)이 아래, 선명한 사진(가까이)이 위
+  return { label: st.label, cx, cz, group, raw: st, wide: photoPlane(st.wide, cx, cz, 0.002, 0.5, 1.15), near: photoPlane(st.near, cx, cz, 0.004, 0.55, 1.7) };
+});
+// ---------- 건물별 이름표: 확대하면 지역 이름표 대신 프로젝트 좌표(건물)마다 하나씩 ----------
+const shortName = place => { const w = place.split(" ").slice(2); return w[0] === "한림대학교" && w.length > 1 ? w.slice(1).join(" ") : w.slice(0, 2).join(" "); };
+const subs = [];
+for (const p of PROJECTS) {
+  let sb = subs.find(b => b.lat === p.lat && b.lon === p.lon);
+  if (!sb) {
+    const [x, z] = toXZ(p.lat, p.lon), st = sites.find(q => Math.hypot(q.cx - x, q.cz - z) < 15);
+    // 행사장 건물(80m 안)이면 지붕 높이를 기억해 이름표를 지붕 위에 띄움
+    const b = st?.raw.buildings.find(b => b.c === 2 && Math.hypot(b.p.reduce((a, q) => a + q[0], 0) / b.p.length - (x - st.cx) * 1000,
+                                                                     b.p.reduce((a, q) => a + q[1], 0) / b.p.length - (z - st.cz) * 1000) < 80);
+    sb = { lat: p.lat, lon: p.lon, label: shortName(p.place), place: p.place, items: [], x, z, site: st, bld: b, h: b ? b.h * 0.001 * LIFT * VENUE_TALL : 0, top: new THREE.Vector3(x, 0, z) };
+    subs.push(sb);
+  }
+  sb.items.push(p);
+}
+// 장소마다 고유한 색 + 모양(색만으로 구분하지 않게). 번호는 범례 순서
+const MARKS = {
+  "CLC": ["#e8b94a", "circle"], "사회경영1관": ["#ff4d8b", "square"], "국제회의관": ["#a4d4c5", "diamond"], "한림대학교": ["#ebe6d6", "triangle"],
+  "블루엘리펀트 성수": ["#b8a4ed", "square"], "크리스토 서울": ["#ff6b5a", "circle"], "간동면": ["#ffb084", "diamond"],
+};
+const SHAPE = { circle: '<circle cx="5" cy="5" r="4.6"/>', square: '<rect x=".6" y=".6" width="8.8" height="8.8"/>',
+                diamond: '<path d="M5 0 10 5 5 10 0 5Z"/>', triangle: '<path d="M5 .4 9.8 9.4H.2Z"/>' };
+const mk = (color, shape) => `<svg class="mk" viewBox="0 0 10 10" aria-hidden="true" fill="${color}" stroke="#0a0a0a" stroke-width="1.1" stroke-linejoin="round">${SHAPE[shape]}</svg>`;
+subs.forEach((sb, i) => { [sb.color, sb.shape] = MARKS[sb.label] ?? ["#ff8a3d", "circle"]; sb.no = String(i + 1).padStart(2, "0"); });
+const subOf = p => subs.find(b => b.lat === p.lat && b.lon === p.lon);
+// 행사장 건물은 장소 색으로 한 채씩 따로 그림 (교내에서도 건물마다 다른 색)
+for (const sb of subs) if (sb.bld) {
+  const mesh = new THREE.Mesh(mergedBuildings([sb.bld]), new THREE.MeshStandardMaterial({ color: sb.color, roughness: 0.6, emissive: sb.color, emissiveIntensity: 0.12 }));
+  mesh.scale.y = VENUE_TALL; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+  sb.site.group.add(mesh);
+}
+let riseNow = 0;
+// 각 이름표를 가장 가까운 장소 지도(15km 안)에 연결
+for (const sp of spots.values()) {
+  // 한 칸에 장소가 여럿이면(성수: 크리스토·블루엘리펀트) 그 가운데로
+  const xz = sp.items.map(p => toXZ(p.lat, p.lon));
+  sp.px = xz.reduce((a, q) => a + q[0], 0) / xz.length; sp.pz = xz.reduce((a, q) => a + q[1], 0) / xz.length;
+  sp.items.sort((a, b) => b.when.localeCompare(a.when));  // 최근 것부터
+  sp.site = sites.find(st => Math.hypot(st.cx - sp.px, st.cz - sp.pz) < 15);
+}
+
+// 건물·사진을 처음 보여 줄 때 셰이더 준비와 GPU 업로드로 0.3초쯤 멈추던 것을 시작할 때 미리 해 둠
+function warm() {
+  const all = sites.flatMap(st => [st.group, st.wide, st.near]), was = all.map(o => o.visible);
+  all.forEach(o => o.visible = true);
+  renderer.compile(scene, camera); renderer.render(scene, camera);
+  all.forEach((o, i) => o.visible = was[i]); zoomD = -1;
+}
+const whereEl = document.getElementById("where"), subEl = document.getElementById("sub");
+const coordEl = document.getElementById("coord"), barEl = document.getElementById("bar"), scaleEl = document.getElementById("scaleTxt");
+// 지명이 바뀔 때만 아래에서 살짝 떠오르며 교체
+const setWhere = (t, sub) => {
+  subEl.textContent = sub;
+  if (whereEl.textContent === t) return;
+  whereEl.textContent = t; whereEl.hidden = !t;  // 전체 보기에선 지명 없이 좌표·축척만
+  if (!REDUCED) whereEl.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" });
+};
+// 화면 중심 좌표와 축척 막대 (막대 길이 60~140px에 맞는 깔끔한 거리)
+const NICE = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200];
+function setScale(dist) {
+  const lat = T.lat0 - controls.target.z / KZ, lon = T.lon0 + controls.target.x / KX;
+  const c = `${lat.toFixed(3)}°N ${lon.toFixed(3)}°E`;
+  if (coordEl.textContent !== c) coordEl.textContent = c;
+  const kmPerPx = 2 * dist * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+  const km = NICE.find(k => k / kmPerPx >= 60) ?? NICE.at(-1);
+  barEl.style.width = Math.round(km / kmPerPx) + "px";
+  const t = km < 1 ? `${km * 1000} m` : `${km} km`;
+  if (scaleEl.textContent !== t) scaleEl.textContent = t;
+}
+const nearestPlace = () => {  // 화면 중심에서 가장 가까운 프로젝트 장소, 없으면 일반 표현
+  let best = null, bd = 60 ** 2;
+  for (const sp of spots.values()) { const [x, z] = T.cells[sp.cell], d = (x - controls.target.x) ** 2 + (z - controls.target.z) ** 2; if (d < bd) { bd = d; best = sp; } }
+  return best ? best.place : "한반도";
+};
+// 카메라 거리(km)에 따라 구간이 겹치며 이어짐: 블록이 낮아지는 동안 넓은 항공사진이, 이어서 선명한 사진과 건물이 나타나 빈 화면이 없게
+const ease = x => x * x * (3 - 2 * x);
+const band = (d, far, near) => ease(THREE.MathUtils.clamp(Math.log(far / d) / Math.log(far / near), 0, 1));
+let zoomD = -1, zoomX = 0, zoomZ = 0;
+function applyZoom(dist) {
+  // 거리와 중심이 그대로면 건너뜀 (장소→장소 이동은 거리가 같아도 중심이 바뀌므로 다시 계산)
+  if (Math.abs(dist - zoomD) < dist * 1e-3 && Math.hypot(controls.target.x - zoomX, controls.target.z - zoomZ) < dist * 1e-3) return;
+  zoomD = dist; zoomX = controls.target.x; zoomZ = controls.target.z;
+  const flat = band(dist, 500, 110), wide = band(dist, 400, 150), near = band(dist, 70, 18), rise = band(dist, 45, 8);
+  const here = sites.find(st => Math.hypot(st.cx - controls.target.x, st.cz - controls.target.z) < 12);
+  if (rise > 0.2 && here) { const [city, area] = here.label.split(" · "); setWhere(area.replace(" 일대", ""), city + " · 실제 축척"); }
+  else if (flat > 0.5) setWhere(nearestPlace(), "주변 지역");
+  else setWhere(flat > 0.05 ? "" : `한반도 위 ${PROJECTS.length}개 프로젝트`, flat > 0.05 ? "확대 중" : `전체 보기 · ${spots.size}개 지역 · ${subs.length}개 장소`);
+  setScale(dist);
+  const w = 1 + flat * 0.6;  // 둥근 모서리 사이 구멍까지 메워 평평한 땅이 되게 (다 펴지면 색이 같아 겹쳐도 안 보임)
+  T.cells.forEach(([x, z, e], i) => {
+    m.makeScale(w, THREE.MathUtils.lerp(heightOf(e), FLAT_H, flat), w).setPosition(x, 0, z);
+    blocks.setMatrixAt(i, m);
+    blocks.setColorAt(i, col.copy(BASE[i]).lerp(GROUND, flat));
+  });
+  blocks.instanceMatrix.needsUpdate = blocks.instanceColor.needsUpdate = true;
+  ditherU.value = 1 - flat;
+  // 블록이 다 낮아지기 전엔 사진이 블록 꼭대기에 가려지므로, 그동안은 위에 덮어 그려 빈 구간이 없게
+  const over = flat < 0.999;
+  for (const st of sites) {
+    for (const ph of [st.wide, st.near]) if (ph.material.depthTest === over) { ph.material.depthTest = !over; ph.renderOrder = over ? 1 : 0; }
+    st.wide.visible = wide > 0; st.wide.material.opacity = wide * (1 - rise * 0.85);  // 건물이 솟을 때쯤 굵은 칸을 거둬 고운 칸과 겹쳐 지저분해지지 않게
+    st.near.visible = near > 0; st.near.material.opacity = near;
+    st.group.visible = rise > 0;
+    st.group.scale.set(0.001, 0.001 * LIFT * Math.max(rise, 0.001), 0.001);
+  }
+  beams.forEach(b => b.visible = flat < 0.5);
+  riseNow = rise;
+  for (const sb of subs) sb.top.y = FLAT_H + 0.006 + sb.h * rise + 0.012;
+  for (const sp of spots.values()) {
+    sp.top.y = THREE.MathUtils.lerp(sp.topY, FLAT_H + 0.3, flat);
+    // 확대할수록 이름표가 10km 칸 중심에서 실제 프로젝트 좌표 위로 옮겨감
+    sp.top.x = THREE.MathUtils.lerp(T.cells[sp.cell][0], sp.px, flat); sp.top.z = THREE.MathUtils.lerp(T.cells[sp.cell][1], sp.pz, flat);
+  }
+}
+
+// ---------- 이름표 ----------
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pinsEl = document.getElementById("pins");
+for (const s of spots.values()) {
+  s.pin = document.createElement("button");
+  s.pin.className = "pin";
+  s.pin.innerHTML = `${esc(s.place)}<span>${s.items.length}</span>`;
+  s.pin.setAttribute("aria-label", `${s.place} 프로젝트 ${s.items.length}개 보기`);
+  s.pin.onclick = () => open(s);
+  pinsEl.appendChild(s.pin);
+}
+for (const sb of subs) {
+  sb.pin = document.createElement("button");
+  sb.pin.className = "pin"; sb.pin.style.setProperty("--c", sb.color);
+  sb.pin.innerHTML = `${mk(sb.color, sb.shape)}<b>${sb.no}</b>${esc(sb.label)}${sb.items.length > 1 ? `<span>${sb.items.length}</span>` : ""}`;
+  sb.pin.setAttribute("aria-label", `${sb.label} 이력 ${sb.items.length}개 보기`);
+  sb.pin.onclick = () => openSub(sb);
+  pinsEl.appendChild(sb.pin);
+}
+
+// ---------- 상세 카드 ----------
+const card = document.getElementById("card"), body = document.getElementById("cardBody");
+const txt = t => t.includes("확인 필요") ? `<span class="tbd">${esc(t)}</span>` : esc(t);
+// 연대표: 최근 것부터, 날짜 왼쪽 · 내용 오른쪽. showPlace면 날짜 아래에 장소
+function timeline(items, showPlace) {
+  const tag = t => `<li${t.includes("확인 필요") ? ' class="tbd"' : ""}>${esc(t)}</li>`;
+  return `<ol class="tl">${[...items].sort((a, b) => b.when.localeCompare(a.when)).map(p => `<li style="--c:${subOf(p).color}">
+    <div class="when">${txt(p.when)}${showPlace ? `<button class="where" data-sub="${subs.indexOf(subOf(p))}">${subOf(p).no} ${esc(shortName(p.place))} →</button>` : ""}</div>
+    <div class="body"><h3>${esc(p.title)}</h3><ul class="tags">${tag(p.role)}</ul>
+    <p>${txt(p.summary)}</p>${p.facts.length ? `<ul class="facts">${p.facts.map(f => `<li>${txt(f)}</li>`).join("")}</ul>` : ""}</div></li>`).join("")}</ol>`;
+}
+let focus = null;  // 패널과 선으로 이어진 건물
+function showCard(html, from, center = false, color = "") {
+  controls.enabled = true;
+  card.style.setProperty("--c", color || "var(--card)"); card.setAttribute("aria-modal", String(center)); body.innerHTML = html;
+  document.getElementById("hint").hidden = true; lastPin = from; card.classList.toggle("center", center); card.classList.add("open"); card.focus({ preventScroll: true });
+  cardRect = card.getBoundingClientRect();
+}
+// 보여 줄 곳을 화면 한가운데에 두고 처음 화면 각도로 내려앉음 (패널은 오른쪽 끝이라 가운데를 가리지 않음)
+function frameAt(x, z, dist) {
+  const t = new THREE.Vector3(x, 0, z);
+  fly(t, t.clone().addScaledVector(VIEW, dist), 1100);
+}
+function open(s) {
+  focus = null;
+  const one = s.items.every(p => p.place === s.items[0].place);
+  showCard(`<h2>${esc(one ? s.items[0].place : s.place)}</h2><p class="count">프로젝트 ${s.items.length}개 · 장소 번호를 누르면 그 건물로</p>` + timeline(s.items, !one), s.pin);
+  frameAt(s.px, s.pz, 3.4);
+}
+function openSub(sb) {
+  focus = sb;
+  // 같은 지역에 건물이 여럿이면 지역 목록으로 돌아가는 단계 표시
+  const region = [...spots.values()].find(s => s.items.some(p => subOf(p) === sb));
+  const many = region && new Set(region.items.map(subOf)).size > 1;
+  showCard(`<div class="band">${many ? `<button class="crumb" data-region="${region.cell}">← ${esc(region.place)} 전체</button>` : ""}<h2>${mk(sb.color, sb.shape)}<b>${sb.no}</b>${esc(sb.label)}</h2></div><p class="count">${esc(sb.place)} · 프로젝트 ${sb.items.length}개</p>` + timeline(sb.items, false), sb.pin, false, sb.color);
+  frameAt(sb.x, sb.z, 1.6);
+}
+body.addEventListener("click", e => {
+  const b = e.target.closest(".where"); if (b) openSub(subs[+b.dataset.sub]);
+  const c = e.target.closest(".crumb"); if (c) { const s = spots.get(+c.dataset.region); open(s); }
+});
+// ---------- 지도 화면 ----------
+document.getElementById("scount").textContent = subs.length;
+const mapzone = document.getElementById("mapzone");
+const work = document.getElementById("work");
+document.getElementById("back").onclick = () => goTo(work.offsetTop, 1100);
+// 프로젝트 목록: 행마다 장소 색 카드 → 누르면 지도로 내려가 그 건물을 엶
+document.getElementById("rows").innerHTML = [...PROJECTS].sort((a, b) => b.when.localeCompare(a.when)).map(p => { const sb = subOf(p); return `<li>
+  <div><p class="when">${esc(p.when)}</p><h3>${esc(p.title)}</h3><p class="sum">${esc(p.summary)}</p>
+  <ul class="tags">${(p.role || "").split(/\s*·\s*/).filter(Boolean).map(r => `<li${/확인 필요/.test(r) ? ' class="tbd"' : ""}>${esc(r)}</li>`).join("")}</ul></div>
+  <button class="go" style="--c:${sb.color}" data-sub="${subs.indexOf(sb)}">${mk(sb.color, sb.shape)}<div><b>${sb.no} ${esc(sb.label)}</b><span>${esc(sb.place)}</span></div><i>지도에서 보기 →</i></button>
+</li>`; }).join("");
+let pendingSub = null;
+document.getElementById("rows").addEventListener("click", e => {
+  const g = e.target.closest(".go"); if (!g) return;
+  pendingSub = subs[+g.dataset.sub];
+  if (document.body.classList.contains("map")) { openSub(pendingSub); pendingSub = null; } else goTo(mapTop, 1200);
+});
+// ---------- 스크롤 엔진: 휠은 관성(lerp)으로, 링크·카드는 일정 시간 이징으로. 지도 진입 직전엔 지도 칸으로 끌어당김 ----------
+let mapSeen = 0, mapR = 0;  // mapR: 지도 칸이 올라온 정도 0→1 (카메라 하강에 씀)
+const sc = { y: scrollY, t: scrollY, tw: null };
+const maxY = () => document.documentElement.scrollHeight - innerHeight;
+function goTo(y, ms = 1000) { sc.tw = { from: sc.y, to: Math.min(Math.max(y, 0), maxY()), t0: performance.now(), ms: REDUCED ? 1 : ms }; }
+addEventListener("wheel", e => {
+  if (e.ctrlKey || document.body.classList.contains("map")) return;
+  e.preventDefault();
+  const top = mapTop;
+  if (sc.tw) { if (sc.tw.to === top && e.deltaY > 0) return; sc.tw = null; sc.t = sc.y; }
+  sc.t = Math.min(Math.max(sc.t + e.deltaY * (e.deltaMode === 1 ? 40 : 1), 0), maxY());
+  if (e.deltaY > 0 && sc.t > top - innerHeight * 0.4) goTo(top, 900);  // 목록 끝을 넘으면 지도로 빨려 들어감
+}, { passive: false });
+// 스크롤바·키보드·터치처럼 엔진 밖에서 움직이면 그 위치를 따라감
+addEventListener("scroll", () => { if (Math.abs(scrollY - Math.round(sc.y)) > 2) { sc.y = sc.t = scrollY; sc.tw = null; } }, { passive: true });
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+  e.preventDefault(); goTo(document.querySelector(a.getAttribute("href")).offsetTop, 1200);
+}));
+const intro = document.getElementById("intro");
+let mapTop = mapzone.offsetTop, lastP = -1; const remeasure = () => mapTop = mapzone.offsetTop; addEventListener("resize", remeasure); addEventListener("load", remeasure); document.fonts.ready.then(remeasure);
+(function scrollTick(now) {
+  if (sc.tw) {
+    const { from, to, t0, ms } = sc.tw, k = Math.min((now - t0) / ms, 1), q = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+    sc.y = sc.t = from + (to - from) * q; if (k === 1) sc.tw = null;
+  } else sc.y += (sc.t - sc.y) * (REDUCED ? 1 : 0.14);
+  if (Math.abs(sc.t - sc.y) < 0.3) sc.y = sc.t;
+  if (Math.abs(scrollY - sc.y) >= 0.5) scrollTo(0, sc.y);
+  const top = mapTop, pr = Math.min(sc.y / innerHeight, 1);
+  if (pr !== lastP && (pr < 1 || lastP < 1)) { intro.style.setProperty("--p", pr.toFixed(4)); lastP = pr; }
+  mapR = Math.min(Math.max(1 - (top - sc.y) / innerHeight, 0), 1);
+  // 인트로를 걷어내면 지도가 어둠 속에서 떠오른다
+  view.style.opacity = Math.min(1, Math.max(0, (mapR - 0.45) / 0.45)).toFixed(3);
+  mapSeen = sc.y > top - innerHeight * 2.5 ? 1 : 0;  // 조금 일찍 그리기 시작해 첫 프레임 멈춤이 가려진 채 지나가게
+  const on = mapR > 0.995 && !sc.tw;
+  if (on !== document.body.classList.contains("map")) {
+    document.body.classList.toggle("map", on);
+    document.querySelectorAll("#top nav a").forEach(a => a.setAttribute("aria-current", String(on === (a.getAttribute("href") === "#mapzone"))));
+    if (on && pendingSub) { openSub(pendingSub); pendingSub = null; }
+    if (!on) { close(); focus = null; if (camera.position.distanceTo(HOME.pos) > 1) fly(HOME.target, HOME.pos, 600); }
+  }
+  requestAnimationFrame(scrollTick);
+})(performance.now());
+// 왼쪽 위 시계 (춘천 = 한국 시간)
+const clock = document.getElementById("clock"), tick = () => clock.textContent = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" }).format(new Date());
+tick(); setInterval(tick, 30000);
+let cardRect = null;
+let lastPin = null;
+function close() {
+  if (!card.classList.contains("open")) return;
+  controls.enabled = false;
+  if (document.body.classList.contains("map")) fly(HOME.target, HOME.pos, 900);  // 고정 시점으로 돌아감
+  card.classList.remove("open"); focus = null;
+  lastPin?.focus({ preventScroll: true });  // 키보드 사용자가 누른 이름표로 돌아가게
+}
+card.querySelector(".x").onclick = close;
+document.getElementById("veil").onclick = close;
+// 확대·축소 버튼: 화면 가운데(현재 중심점) 기준
+const zoomBy = f => fly(controls.target, controls.target.clone().add(camera.position.clone().sub(controls.target).multiplyScalar(f)), 350);
+document.getElementById("zin").onclick = () => zoomBy(0.4);
+document.getElementById("zout").onclick = () => zoomBy(2.5);
+document.getElementById("home").onclick = () => { close(); fly(HOME.target, HOME.pos); };
+addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+let flight = null;
+function fly(target, pos, ms = 700) {
+  const a = camera.position.clone().sub(controls.target), b = pos.clone().sub(target);
+  flight = { t0: performance.now(), ms, ta: controls.target.clone(), tb: target.clone(),
+             da: a.clone().normalize(), db: b.clone().normalize(), la: Math.log(a.length()), lb: Math.log(b.length()) };
+  // 줌 배율이 크면 화면 속도가 중간에 몰리므로, 이동 곡선은 '처음부터 끝까지 고른 속도'로 둔다
+  flight.uniform = Math.abs(flight.lb - flight.la) > 1.2;
+  // 멀리 옮길 땐 영상처럼 떠올랐다 내려앉게: 이동 거리에 비례한 높이(로그)만큼 중간에 물러남
+  const lo = Math.min(flight.la, flight.lb), mid = (flight.la + flight.lb) / 2;
+  flight.arc = Math.max(0, Math.min(Math.log(1 + flight.ta.distanceTo(flight.tb) / Math.exp(lo)) * 0.7, Math.log(controls.maxDistance * 0.8) - mid));
+  if (flight.uniform) flight.arc = 0;   // 크게 당겨 볼 때의 풀백은 '느리다 확 빨라짐'으로 읽힌다. 깊은 줌은 곧장 내려앉는다
+}
+
+// ---------- 클릭·호버 ----------
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+function hit(ev) {
+  ptr.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObject(blocks)[0];
+  return h && spots.get(h.instanceId);
+}
+let down;
+renderer.domElement.addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; // 드래그는 클릭 아님
+  const s = hit(e); if (s) open(s);
+});
+// 휠·트랙패드: 화면 가운데가 아니라 커서가 가리키는 땅 쪽으로 확대
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+// 트랙패드 핀치(ctrl+휠)가 카드·머리글 위에서 시작돼도 페이지 전체가 확대되지 않게
+addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+// 캡처 단계에서 먼저 받아 OrbitControls의 화면 가운데 기준 휠 확대를 막음
+view.addEventListener("wheel", e => {
+  if (!document.body.classList.contains("map")) return;  // 지도 칸에 다 들어오기 전엔 페이지 스크롤
+  if (!controls.enabled) {  // 고정 상태: 확대하지 않고, 위로 굴리면 프로젝트 목록으로 돌아감
+    e.preventDefault(); e.stopPropagation();
+    if (e.deltaY < -20 && !sc.tw) goTo(work.offsetTop, 1100);
+    return;
+  }
+  e.preventDefault(); e.stopPropagation(); flight = null;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  // 블록 꼭대기가 아니라 지면을 기준점으로: 확대할수록 블록이 낮아지므로 카메라가 땅으로 내려가야 함
+  const p = ray.ray.intersectPlane(groundPlane, new THREE.Vector3());
+  if (!p) return;
+  const dist = camera.position.distanceTo(controls.target);
+  const next = THREE.MathUtils.clamp(dist * Math.exp(e.deltaY * (e.ctrlKey ? 0.02 : 0.003)), controls.minDistance, controls.maxDistance);
+  const k = 1 - next / dist;  // 카메라와 중심점을 같은 비율로 p 쪽으로 옮기면 거리만 바뀌고 보는 방향은 유지됨
+  camera.position.lerp(p, k); controls.target.lerp(p, k);
+}, { passive: false, capture: true });
+renderer.domElement.addEventListener("pointermove", e => renderer.domElement.style.cursor = hit(e) ? "pointer" : "");
+
+// ---------- 루프 ----------
+function resize() { if (card.classList.contains("open")) cardRect = card.getBoundingClientRect(); if (!card.classList.contains("open") && !flight) { fitHome(); } renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+const v = new THREE.Vector3();
+const linkEl = document.getElementById("link"), linkLine = linkEl.querySelector("line"), linkDot = linkEl.querySelector("rect");
+warm();
+renderer.setAnimationLoop(now => {
+  if (mapSeen === 0 && !flight) return;  // 인트로·목록만 보일 땐 GPU를 쉬게
+  if (flight) {
+    const f = flight, k = REDUCED ? 1 : Math.min((now - f.t0) / f.ms, 1);
+    // 거리는 로그 스케일에서 사인 이징(최대 속도 1.57배, 큐빅의 2배보다 고름), 중심은 먼저 도착시켜
+    // 이동과 줌이 따로 놀지 않게 한다
+    const qd = Math.sin((Math.PI / 2) * k);      // 바로 반응하고 끝에서 잦아드는 감속 곡선
+    const qt = 1 - (1 - k) ** 3;                 // 이동은 더 일찍 끝내, 줌과 따로 놀지 않게
+    controls.target.lerpVectors(f.ta, f.tb, qt);
+    camera.position.copy(controls.target).add(v.lerpVectors(f.da, f.db, qd).normalize().multiplyScalar(Math.exp(f.la + (f.lb - f.la) * qd + f.arc * Math.sin(Math.PI * qd))));
+    if (k === 1) flight = null;
+  }
+  controls.update();
+  // 다시 멀어질수록 처음 화면의 중심·각도로 서서히 되돌림: 확대했다 나와도 한반도가 틀어져 보이지 않게
+  if (!flight) {
+    const d = camera.position.distanceTo(controls.target), hd = HOME.pos.distanceTo(HOME.target);
+    const k = THREE.MathUtils.clamp(Math.log(d / 300) / Math.log(hd / 300), 0, 1) * 0.2;
+    if (k > 0) {
+      controls.target.lerp(HOME.target, k);
+      v.copy(camera.position).sub(controls.target).normalize().lerp(VIEW, k).normalize();
+      camera.position.copy(controls.target).addScaledVector(v, d);
+    }
+  }
+  if (!flight && !document.body.classList.contains("map")) {
+    const u = (1 - mapR) ** 2, hd = HOME.pos.distanceTo(HOME.target);
+    v.copy(VIEW).lerp(camera.up, u * 0.55).normalize();
+    controls.target.copy(HOME.target);
+    camera.position.copy(HOME.target).addScaledVector(v, hd * (1 + 0.9 * u));
+    camera.lookAt(controls.target);
+  }
+  const dist = camera.position.distanceTo(controls.target);
+  applyZoom(dist);
+  // 가까이 갈수록 근거리 면·그림자 범위를 줄여야 작은 건물이 깨지지 않음
+  const near = THREE.MathUtils.clamp(dist * 0.01, 0.002, 5);
+  const far = THREE.MathUtils.clamp(dist * 12, 80, 6000);  // 가까이선 먼 끝도 당겨 깊이 정밀도를 확보 (땅·사진 깜빡임 방지)
+  if (Math.abs(camera.near - near) > near * 0.05 || Math.abs(camera.far - far) > far * 0.05) { camera.near = near; camera.far = far; camera.updateProjectionMatrix(); }
+  const size = THREE.MathUtils.clamp(dist * 0.6, 1.2, 700), sc = sun.shadow.camera;
+  sun.target.position.copy(controls.target);
+  sun.position.copy(controls.target).addScaledVector(SUN_DIR, size * 2.5);
+  Object.assign(sc, { left: -size, right: size, top: size, bottom: -size, near: size * 0.05, far: size * 6 });
+  sc.updateProjectionMatrix();
+  beams.forEach((b, i) => b.material.opacity = 0.3 + 0.15 * Math.sin(now / 600 + i));
+  // 멀리선 지역 이름표, 건물이 솟으면 건물별 이름표
+  const close_ = riseNow > 0.4, all = [...spots.values(), ...subs];
+  for (const s of all) {
+    v.copy(s.top).project(camera);
+    const on = v.z < 1 && (subs.includes(s) ? close_ : !close_);
+    s.pin.style.display = on ? "" : "none";
+    s.sx = (v.x + 1) / 2 * innerWidth; s.sy = (1 - v.y) / 2 * innerHeight;
+  }
+  // 이름표끼리 겹치면 위쪽 것을 한 줄 위로 올림 (몇 곳뿐이라 단순 비교로 충분)
+  const placed = [];
+  for (const s of all.filter(s => s.pin.style.display !== "none").sort((a, b) => b.sy - a.sy)) {
+    const w = s.w ??= s.pin.offsetWidth || 100;  // 폭은 한 번만 재서 매 프레임 레이아웃 계산을 피함
+    while (placed.some(o => Math.abs(o.sx - s.sx) < (w + o.w) / 2 + 4 && Math.abs(o.sy - s.sy) < 34)) s.sy -= 36;
+    placed.push({ sx: s.sx, sy: s.sy, w });
+    s.pin.style.left = s.sx + "px"; s.pin.style.top = s.sy + "px";
+  }
+  // 고른 건물 지붕 → 패널 왼쪽 가장자리로 점선
+  const showLink = focus && cardRect && !card.classList.contains("center") && innerWidth > 640 && focus.pin.style.display !== "none";
+  linkEl.style.display = showLink ? "" : "none";
+  if (showLink) {
+    v.copy(focus.top).project(camera);
+    const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+    linkLine.setAttribute("x1", x); linkLine.setAttribute("y1", y); linkLine.setAttribute("x2", cardRect.left); linkLine.setAttribute("y2", cardRect.top + 52);
+    linkDot.setAttribute("x", x - 5); linkDot.setAttribute("y", y - 5); linkDot.setAttribute("fill", focus.color); linkLine.setAttribute("stroke", focus.color);
+  }
+  renderer.render(scene, camera);
+});
+</script>
+<script>
+/* 인트로 레코드: 오더드(Bayer) 디더 모션 스미어.
+   라벨에서 바깥으로 번지는 색을 1비트 사각 셀로 그려, 긴 노출로 찍은 회전판처럼 보이게 한다.
+   셀 밀도는 반경에 따라 줄고, 파동 위상이 주기적으로 갱신되어 천천히 흐른다. */
+(() => {
+  const disc = document.querySelector(".record");
+  if (!disc) return;
+
+  const N = 160;                       // 캔버스 해상도(작을수록 픽셀이 굵다)
+  const R = N / 2;
+  const rIn = 0.3 * N;                 // 라벨 바로 바깥에서 시작
+  const rOut = 0.43 * N;
+
+  // 8×8 오더드 디더 행렬 (Bayer)
+  const bayer = (n => {
+    const build = k => {
+      if (k === 1) return [[0]];
+      const m = build(k / 2), s = m.length;
+      const out = Array.from({ length: 2 * s }, () => new Array(2 * s).fill(0));
+      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+        const v = m[y][x] * 4;
+        out[y][x] = v; out[y][x + s] = v + 2; out[y + s][x] = v + 3; out[y + s][x + s] = v + 1;
+      }
+      return out;
+    };
+    return build(n);
+  })(8);
+
+  const cv = document.createElement("canvas");
+  cv.className = "dither";
+  cv.width = cv.height = N;
+  cv.setAttribute("aria-hidden", "true");
+  disc.appendChild(cv);
+
+  const ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function draw(t) {
+    ctx.clearRect(0, 0, N, N);
+
+    // 1) 옅은 솔리드 틴트: 셀이 성길 때 바탕이 비지 않게 (디더 라이브러리의 tint와 같은 역할)
+    const tint = ctx.createRadialGradient(R, R, rIn, R, R, rOut);
+    tint.addColorStop(0, "rgba(255,77,139,.34)");
+    tint.addColorStop(0.55, "rgba(255,77,139,.12)");
+    tint.addColorStop(1, "rgba(255,77,139,0)");
+    ctx.fillStyle = tint;
+    ctx.beginPath();
+    ctx.arc(R, R, rOut, 0, Math.PI * 2);
+    ctx.arc(R, R, rIn, 0, Math.PI * 2, true);
+    ctx.fill("evenodd");
+
+    // 2) 1비트 셀
+    ctx.fillStyle = "#ff5f97";
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const dx = x + 0.5 - R, dy = y + 0.5 - R;
+        const r = Math.sqrt(dx * dx + dy * dy);
+        if (r < rIn || r > rOut) continue;
+        const k = (r - rIn) / (rOut - rIn);
+        const ang = Math.atan2(dy, dx);
+        // 회전 궤적: 같은 반경에서 각도에 따라 밀도가 흔들려, 긴 노출로 찍은 호(arc)처럼 번진다
+        let d = Math.pow(1 - k, 1.45) * 0.82;
+        d *= 0.74 + 0.26 * Math.sin(ang * 13 + Math.log(r) * 6 - t * 2.4);
+        d *= 0.92 + 0.08 * Math.sin(ang * 31 + t * 0.7);    // 잔결
+        if (d <= 0.02) continue;
+        const th = (bayer[y & 7][x & 7] + 0.5) / 64;
+        if (d > th) ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  let step = -1;
+  const tick = now => {
+    requestAnimationFrame(tick);
+    if (scrollY > innerHeight) return;      // 인트로가 화면 밖이면 그리지 않음
+    const s = reduce ? 0 : Math.floor(now / 90);
+    if (s === step) return;                 // 약 11fps로 끊어 그려 필름 같은 망울림
+    step = s;
+    draw(s / 9);
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+<script>
+/* 인트로 인터랙션: 판을 직접 돌리고(관성), 마우스 위치로 턴테이블이 살짝 기웁니다.
+   회전은 CSS가 아니라 여기서 관리한다 — 드래그 중에도 멈추지 않고 이어지도록. */
+(() => {
+  const disc = document.querySelector(".record");
+  const intro = document.getElementById("intro");
+  const deck = document.getElementById("deck");
+  if (!disc || !intro) return;
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const BASE = 0.62;              // 프레임당 기본 회전(약 9.7초에 1바퀴)
+  let angle = 0, spin = BASE;     // spin: 관성 성분
+  let drag = false, px = 0, lastX = 0;
+
+  const moving = () => scrollY < innerHeight * 1.1 && !document.hidden;
+
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!moving()) return;
+    if (!drag) {
+      spin += (BASE - spin) * 0.035;   // 놓으면 서서히 원래 속도로
+      angle += reduce.matches ? 0 : spin;
+    }
+    disc.style.rotate = angle.toFixed(2) + "deg";
+  }
+  requestAnimationFrame(frame);
+
+  // --- 드래그로 판 돌리기 (던지면 관성으로 더 돎)
+  disc.addEventListener("pointerdown", e => {
+    drag = true; lastX = e.clientX;
+    disc.setPointerCapture(e.pointerId);
+    disc.style.cursor = "grabbing";
+  });
+  disc.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    angle += dx * 0.7;
+    spin = dx * 0.7;
+  });
+  const release = e => {
+    if (!drag) return;
+    drag = false;
+    disc.style.cursor = "grab";
+    if (disc.hasPointerCapture?.(e.pointerId)) disc.releasePointerCapture(e.pointerId);
+  };
+  disc.addEventListener("pointerup", release);
+  disc.addEventListener("pointercancel", release);
+
+  // --- 포인터 시차: 커서 쪽으로 판이 미세하게 기욺
+  if (!reduce.matches && deck) {
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    addEventListener("pointermove", e => {
+      tx = (e.clientX / innerWidth) * 2 - 1;
+      ty = (e.clientY / innerHeight) * 2 - 1;
+    }, { passive: true });
+    (function ease() {
+      requestAnimationFrame(ease);
+      cx += (tx - cx) * 0.06;
+      cy += (ty - cy) * 0.06;
+      intro.style.setProperty("--px", cx.toFixed(3));
+      intro.style.setProperty("--py", cy.toFixed(3));
+    })();
+  }
+
+  // --- 인트로 바닥의 점 바다 (지도로 이어지는 다리)
+  const waveHost = document.getElementById("wave");
+  if (waveHost && window.mountWaveMesh) {
+    window.mountWaveMesh(waveHost, { colors: ["#0c0a09", "#f3e8d2", "#ff4d8b"], crests: true, alpha: 0.9 });
+  }
+
+  // --- 자석 버튼: 가까이 가면 살짝 끌려옴
+  if (matchMedia("(hover: hover)").matches) {
+    document.querySelectorAll("#top nav a, .down").forEach(el => {
+      el.addEventListener("pointermove", e => {
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        el.style.translate = `${(dx * 0.18).toFixed(1)}px ${(dy * 0.18).toFixed(1)}px`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.translate = ""; });
+    });
+  }
+})();
+</script>
+</body>
+</html>

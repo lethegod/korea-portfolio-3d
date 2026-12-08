@@ -182,7 +182,7 @@
   @media (prefers-reduced-motion: reduce) { .go { transition: none; } }
   #mapzone { height: 100vh; }
   /* WebGL이 없는 기기: 지도 대신 안내 문구, 지도 UI는 숨김 (카드는 목록에서 열 수 있음) */
-  .nogl-msg { display: none; }
+  .nogl-msg { display: none; color: var(--canvas); }
   body.nogl #mapzone { height: auto; display: grid; place-items: center; padding: 120px 24px; pointer-events: auto; }
   body.nogl .nogl-msg { display: block; max-width: 34ch; margin: 0; color: var(--canvas); font-size: 16px; line-height: 1.6; text-align: center; }
   body.nogl :is(#view, #pins, #zoom, #plate, #link, #hint, footer, .scrim) { display: none !important; }

@@ -779,6 +779,16 @@ function showCard(html, from, center = false, color = "") {
 // 보여 줄 곳을 화면 한가운데에 두고 처음 화면 각도로 내려앉음 (패널은 오른쪽 끝이라 가운데를 가리지 않음)
 function frameAt(x, z, dist) {
   const t = new THREE.Vector3(x, 0, z);
+  // 열린 카드가 가리는 쪽을 뺀 나머지 화면의 가운데에 장소가 오도록 중심을 옮김 (PC: 오른쪽 카드, 모바일: 아래 시트)
+  if (card.classList.contains("open") && !card.classList.contains("center")) {
+    const r = card.getBoundingClientRect(), sheet = r.left < innerWidth * 0.3;  // 화면 폭을 거의 다 쓰면 아래 시트
+    const R = sheet ? innerWidth : r.left - 16, T = 64, B = sheet ? r.top - 8 : innerHeight;
+    const dx = R / 2 - innerWidth / 2, dy = (T + B) / 2 - innerHeight / 2;  // 화면 가운데 → 보이는 영역 가운데 (px)
+    const wpp = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / innerHeight;  // 1px당 땅 위 거리
+    const right = new THREE.Vector3().crossVectors(camera.up, VIEW).normalize();
+    const ahead = new THREE.Vector3(-VIEW.x, 0, -VIEW.z).normalize();
+    t.addScaledVector(right, -dx * wpp).addScaledVector(ahead, dy * wpp / VIEW.y);
+  }
   fly(t, t.clone().addScaledVector(VIEW, dist), 1100);
 }
 function open(s) {
@@ -929,6 +939,14 @@ view.addEventListener("wheel", e => {
   const k = 1 - next / dist;  // 카메라와 중심점을 같은 비율로 p 쪽으로 옮기면 거리만 바뀌고 보는 방향은 유지됨
   camera.position.lerp(p, k); controls.target.lerp(p, k);
 }, { passive: false, capture: true });
+// 모바일: 고정 지도에서 손가락으로 위아래로 쓸면 프로젝트 목록으로 (가로 쓸기·탭은 무시)
+let swipe = null;
+view.addEventListener("touchstart", e => { swipe = locked && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+view.addEventListener("touchend", e => {
+  if (!swipe || !locked || !document.body.classList.contains("map")) return;
+  const t = e.changedTouches[0], dx = t.clientX - swipe[0], dy = t.clientY - swipe[1]; swipe = null;
+  if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.5 && !sc.tw) goTo(work.offsetTop, 1100);
+}, { passive: true });
 renderer.domElement.addEventListener("pointermove", e => renderer.domElement.style.cursor = hit(e) ? "pointer" : "");
 
 // ---------- 루프 ----------
